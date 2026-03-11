@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>.sneakers — Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@100;300;400;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <style>
+    :root{--black:#0a0a0a;--dark:#111;--card:#181818;--border:#2a2a2a;--green:#369e62;--green2:#28734a;--white:#f5f5f5;--gray:#888;--lgray:#ccc;--red:#e05555}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:"Lato",sans-serif;background:var(--dark);color:var(--white);min-height:100vh;display:flex;flex-direction:column}
+    body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 70% 50%,rgba(54,158,98,.08) 0%,transparent 65%);pointer-events:none;z-index:0}
+    nav{background:var(--dark);border-bottom:1px solid var(--border);padding:18px 50px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+    .navLogo{height:36px}
+    .nav-links{display:flex;gap:30px}
+    .nav-links a{color:var(--gray);text-decoration:none;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;transition:color .2s}
+    .nav-links a:hover{color:var(--white)}
+    .nav-links a.active{color:var(--green)}
+    .page{flex:1;display:grid;grid-template-columns:1fr 1fr;z-index:1}
+    .left-panel{background:var(--dark);border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:center;padding:80px 70px;position:relative;overflow:hidden}
+    .left-panel::after{content:"";position:absolute;bottom:-120px;right:-120px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(54,158,98,.12) 0%,transparent 70%);pointer-events:none}
+    .brand-eyebrow{font-size:11px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--green);margin-bottom:20px}
+    .brand-heading{font-family:"Bebas Neue",sans-serif;font-size:clamp(60px,7vw,96px);line-height:.95;letter-spacing:2px;color:var(--white);margin-bottom:28px}
+    .brand-heading span{color:var(--green);display:block}
+    .brand-sub{font-size:15px;font-weight:300;color:var(--gray);line-height:1.7;max-width:340px;margin-bottom:50px}
+    .brand-features{display:flex;flex-direction:column;gap:16px}
+    .brand-feature{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--lgray)}
+    .brand-feature-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0}
+    .right-panel{display:flex;align-items:center;justify-content:center;padding:60px 40px}
+    .auth-card{width:100%;max-width:420px;animation:slideUp .6s cubic-bezier(.22,1,.36,1) both}
+    @keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+    .auth-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:40px}
+    .auth-tab{flex:1;padding:14px 0;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gray);cursor:pointer;text-align:center;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .2s,border-color .2s;user-select:none}
+    .auth-tab.active{color:var(--white);border-bottom-color:var(--green)}
+    .form-panel{display:none}
+    .form-panel.active{display:block}
+    .form-title{font-family:"Bebas Neue",sans-serif;font-size:36px;letter-spacing:3px;color:var(--white);margin-bottom:6px}
+    .form-subtitle{font-size:13px;color:var(--gray);margin-bottom:36px;font-weight:300}
+    .form-group{margin-bottom:22px}
+    .form-label{display:block;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gray);margin-bottom:10px}
+    .form-input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:4px;padding:14px 16px;font-size:14px;font-family:"Lato",sans-serif;color:var(--white);outline:none;transition:border-color .2s,box-shadow .2s}
+    .form-input::placeholder{color:#444}
+    .form-input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(54,158,98,.12)}
+    .form-input.error{border-color:var(--red)}
+    .error-msg{font-size:11px;color:var(--red);margin-top:6px;display:none}
+    .error-msg.visible{display:block}
+    .input-wrap{position:relative}
+    .toggle-pw{position:absolute;right:14px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--gray);font-size:12px;font-weight:700;letter-spacing:1px;user-select:none}
+    .toggle-pw:hover{color:var(--white)}
+    .form-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+    .remember{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--gray)}
+    .remember input{accent-color:var(--green)}
+    .forgot{font-size:13px;color:var(--green);text-decoration:none;font-weight:700}
+    .btn-submit{width:100%;padding:16px;background:var(--green);color:white;border:none;border-radius:4px;font-family:"Lato",sans-serif;font-size:13px;font-weight:900;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:background .2s;position:relative}
+    .btn-submit:hover{background:var(--green2)}
+    .btn-submit:disabled{opacity:.6;cursor:not-allowed}
+    .spinner{display:none;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+    .btn-submit.loading .btn-text{visibility:hidden}
+    .btn-submit.loading .spinner{display:block}
+    @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+    .back-link{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gray);text-decoration:none;margin-top:30px;transition:color .2s}
+    .back-link:hover{color:var(--white)}
+    .back-link::before{content:"←";font-size:14px}
+    footer{background:var(--dark);border-top:1px solid var(--border);padding:20px 50px;display:flex;align-items:center;justify-content:space-between;z-index:1}
+    .footer-copy{font-size:12px;color:var(--gray)}
+    .footer-links{display:flex;gap:24px}
+    .footer-links a{font-size:12px;color:var(--gray);text-decoration:none}
+    .footer-links a:hover{color:var(--white)}
+    .toast{position:fixed;bottom:30px;right:30px;background:var(--card);border:1px solid var(--border);border-left:4px solid var(--green);padding:16px 22px;border-radius:6px;font-size:14px;color:var(--white);box-shadow:0 10px 40px rgba(0,0,0,.5);z-index:9999;transform:translateX(120%);transition:transform .4s cubic-bezier(.22,1,.36,1);max-width:300px}
+    .toast.show{transform:translateX(0)}
+    .toast.toastErr{border-left-color:var(--red)}
+    @media(max-width:768px){.page{grid-template-columns:1fr}.left-panel{display:none}.right-panel{padding:40px 24px}nav{padding:16px 24px}.nav-links{display:none}footer{flex-direction:column;gap:12px}}
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html"><img src="./img/sneakers.png" alt=".sneakers" class="navLogo"></a>
+    <div class="nav-links">
+      <a href="index.html">Shop</a>
+      <a href="cart.html">Cart</a>
+      <a href="#" class="active">Login</a>
+    </div>
+  </nav>
+  <main class="page">
+    <div class="left-panel">
+      <p class="brand-eyebrow">Welcome back</p>
+      <h1 class="brand-heading">JUST<br><span>DO IT.</span></h1>
+      <p class="brand-sub">Sign in to your .sneakers account. Exclusive drops, order history, and faster checkout — all in one place.</p>
+      <div class="brand-features">
+        <div class="brand-feature"><div class="brand-feature-dot"></div>Track your orders in real time</div>
+        <div class="brand-feature"><div class="brand-feature-dot"></div>Save your favourite sizes & colours</div>
+        <div class="brand-feature"><div class="brand-feature-dot"></div>Early access to limited drops</div>
+        <div class="brand-feature"><div class="brand-feature-dot"></div>Faster checkout every time</div>
+      </div>
+    </div>
+    <div class="right-panel">
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <div class="auth-tab active" data-tab="login">Login</div>
+          <div class="auth-tab" data-tab="register">Register</div>
+        </div>
+        <!-- LOGIN -->
+        <div class="form-panel active" id="loginPanel">
+          <h2 class="form-title">SIGN IN</h2>
+          <p class="form-subtitle">Enter your credentials to continue</p>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-input" id="loginEmail" placeholder="your@email.com">
+            <p class="error-msg" id="loginEmailErr">Please enter a valid email.</p>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="input-wrap">
+              <input type="password" class="form-input" id="loginPassword" placeholder="••••••••">
+              <span class="toggle-pw" data-target="loginPassword">SHOW</span>
+            </div>
+            <p class="error-msg" id="loginPasswordErr">Password is required.</p>
+          </div>
+          <div class="form-row">
+            <label class="remember"><input type="checkbox"> Remember me</label>
+            <a href="#" class="forgot">Forgot password?</a>
+          </div>
+          <button class="btn-submit" id="loginBtn" onclick="handleLogin()">
+            <span class="btn-text">Sign In</span><div class="spinner"></div>
+          </button>
+          <a href="index.html" class="back-link">Back to Store</a>
+        </div>
+        <!-- REGISTER -->
+        <div class="form-panel" id="registerPanel">
+          <h2 class="form-title">CREATE ACCOUNT</h2>
+          <p class="form-subtitle">Join .sneakers and unlock exclusive access</p>
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-input" id="regName" placeholder="John Doe">
+            <p class="error-msg" id="regNameErr">Name is required.</p>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-input" id="regEmail" placeholder="your@email.com">
+            <p class="error-msg" id="regEmailErr">Please enter a valid email.</p>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="input-wrap">
+              <input type="password" class="form-input" id="regPassword" placeholder="Min 6 characters">
+              <span class="toggle-pw" data-target="regPassword">SHOW</span>
+            </div>
+            <p class="error-msg" id="regPasswordErr">Min 6 characters.</p>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm Password</label>
+            <div class="input-wrap">
+              <input type="password" class="form-input" id="regConfirm" placeholder="Repeat password">
+              <span class="toggle-pw" data-target="regConfirm">SHOW</span>
+            </div>
+            <p class="error-msg" id="regConfirmErr">Passwords do not match.</p>
+          </div>
+          <button class="btn-submit" id="registerBtn" onclick="handleRegister()">
+            <span class="btn-text">Create Account</span><div class="spinner"></div>
+          </button>
+          <a href="index.html" class="back-link">Back to Store</a>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <span class="footer-copy">© 2024 .sneakers. All rights reserved.</span>
+    <div class="footer-links"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Support</a></div>
+  </footer>
+  <div class="toast" id="toast"></div>
+  <script>
+    const API_BASE="http://localhost:5000/api";
+    document.querySelectorAll(".auth-tab").forEach(tab=>{
+      tab.addEventListener("click",()=>{
+        document.querySelectorAll(".auth-tab").forEach(t=>t.classList.remove("active"));
+        document.querySelectorAll(".form-panel").forEach(p=>p.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById(tab.dataset.tab+"Panel").classList.add("active");
+      });
+    });
+    document.querySelectorAll(".toggle-pw").forEach(btn=>{
+      btn.addEventListener("click",()=>{
+        const el=document.getElementById(btn.dataset.target);
+        const h=el.type==="password";
+        el.type=h?"text":"password";
+        btn.textContent=h?"HIDE":"SHOW";
+      });
+    });
+    function showToast(msg,err=false){const t=document.getElementById("toast");t.textContent=msg;t.className="toast"+(err?" toastErr":"")+" show";setTimeout(()=>t.classList.remove("show"),3500)}
+    function setErr(iId,eId,show){document.getElementById(iId).classList.toggle("error",show);document.getElementById(eId).classList.toggle("visible",show);return show}
+    async function handleLogin(){
+      const email=document.getElementById("loginEmail").value.trim();
+      const password=document.getElementById("loginPassword").value;
+      let bad=false;
+      bad|=setErr("loginEmail","loginEmailErr",!email||!/\S+@\S+\.\S+/.test(email));
+      bad|=setErr("loginPassword","loginPasswordErr",!password);
+      if(bad)return;
+      const btn=document.getElementById("loginBtn");btn.classList.add("loading");btn.disabled=true;
+      try{
+        const res=await fetch(`${API_BASE}/auth/login`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
+        const json=await res.json();
+        if(json.success){localStorage.setItem("nike_token",json.token);localStorage.setItem("nike_user",JSON.stringify(json.user));showToast(`Welcome back, ${json.user.name}! 👟`);setTimeout(()=>window.location.href="index.html",1500);}
+        else showToast(json.message||"Login failed.",true);
+      }catch{showToast("Cannot reach server.",true);}
+      finally{btn.classList.remove("loading");btn.disabled=false;}
+    }
+    async function handleRegister(){
+      const name=document.getElementById("regName").value.trim();
+      const email=document.getElementById("regEmail").value.trim();
+      const password=document.getElementById("regPassword").value;
+      const confirm=document.getElementById("regConfirm").value;
+      let bad=false;
+      bad|=setErr("regName","regNameErr",!name);
+      bad|=setErr("regEmail","regEmailErr",!email||!/\S+@\S+\.\S+/.test(email));
+      bad|=setErr("regPassword","regPasswordErr",password.length<6);
+      bad|=setErr("regConfirm","regConfirmErr",password!==confirm);
+      if(bad)return;
+      const btn=document.getElementById("registerBtn");btn.classList.add("loading");btn.disabled=true;
+      try{
+        const res=await fetch(`${API_BASE}/auth/register`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,email,password})});
+        const json=await res.json();
+        if(json.success){localStorage.setItem("nike_token",json.token);localStorage.setItem("nike_user",JSON.stringify(json.user));showToast(`Welcome, ${json.user.name}! 🎉`);setTimeout(()=>window.location.href="index.html",1500);}
+        else{const msg=json.errors?json.errors.map(e=>e.msg).join(", "):json.message;showToast(msg,true);}
+      }catch{showToast("Cannot reach server.",true);}
+      finally{btn.classList.remove("loading");btn.disabled=false;}
+    }
+    document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;document.getElementById("loginPanel").classList.contains("active")?handleLogin():handleRegister();});
+  </script>
+</body>
+</html>

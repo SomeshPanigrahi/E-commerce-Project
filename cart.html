@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>.sneakers — Cart</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav id="nav">
+    <div class="navTop">
+      <div class="navItem">
+        <a href="index.html"><img src="./img/sneakers.png" alt=".sneakers" class="navLogo"></a>
+      </div>
+      <div class="navItem navRight">
+        <a href="cart.html" class="cartIcon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="cartBadge" id="cartBadge">0</span>
+        </a>
+        <div class="userArea" id="userArea"></div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="cartPage">
+    <h1><span>YOUR</span> CART</h1>
+    <div class="cartEmpty" id="cartEmpty" style="display:none">
+      <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <p>Your cart is empty</p>
+      <a href="index.html">Continue Shopping</a>
+    </div>
+    <div class="cartGrid" id="cartGrid" style="display:none">
+      <div class="cartItems" id="cartItems"></div>
+      <div class="cartSummary">
+        <h2>ORDER SUMMARY</h2>
+        <div class="summaryRow"><span>Subtotal</span><span id="subtotal">$0</span></div>
+        <div class="summaryRow"><span>Shipping</span><span style="color:#369e62">FREE</span></div>
+        <div class="summaryRow total"><span>Total</span><span id="totalPrice">$0</span></div>
+        <button class="checkoutBtn" onclick="openCheckout()">PROCEED TO CHECKOUT</button>
+        <a href="index.html" class="continueShopping">Continue Shopping</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="cartCheckoutModal" id="checkoutModal">
+    <div class="cartCheckoutInner">
+      <span class="close" onclick="closeCheckout()">X</span>
+      <h1 class="payTitle">Personal Information</h1>
+      <label>Name and Surname</label><input type="text" placeholder="John Doe" class="payInput" id="co_name">
+      <label>Phone Number</label><input type="text" placeholder="+1 234 5678" class="payInput" id="co_phone">
+      <label>Address</label><input type="text" placeholder="Elton St 21 22-145" class="payInput" id="co_address">
+      <h1 class="payTitle">Card Information</h1>
+      <div class="cardIcons">
+        <img src="./img/visa.png" width="40" alt="" class="cardIcon">
+        <img src="./img/master.png" alt="" width="40" class="cardIcon">
+      </div>
+      <input type="password" class="payInput" placeholder="Card Number" id="co_card">
+      <div class="cardInfo">
+        <input type="text" placeholder="mm" class="payInput sm" id="co_mm">
+        <input type="text" placeholder="yyyy" class="payInput sm" id="co_yyyy">
+        <input type="text" placeholder="cvv" class="payInput sm" id="co_cvv">
+      </div>
+      <button class="payButton" id="co_btn" onclick="submitCartCheckout()">Place Order</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script>
+    const API_BASE="http://localhost:5000/api",CART_KEY="sneakers_cart",USER_KEY="nike_user";
+    function showToast(msg,err=false){const t=document.getElementById("toast");t.textContent=msg;t.className="toast"+(err?" toastErr":"")+" show";clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),3200);}
+    function getCart(){try{return JSON.parse(localStorage.getItem(CART_KEY))||[];}catch{return[];}}
+    function saveCart(c){localStorage.setItem(CART_KEY,JSON.stringify(c));renderCart();}
+    function updateBadge(){const b=document.getElementById("cartBadge");if(!b)return;const n=getCart().reduce((s,i)=>s+i.quantity,0);b.textContent=n;b.style.display=n>0?"flex":"none";}
+    function initUserArea(){const a=document.getElementById("userArea");if(!a)return;const u=JSON.parse(localStorage.getItem(USER_KEY)||"null");a.innerHTML=u?`<div class="userGreeting">Hi, <a href="profile.html">${u.name.split(" ")[0]}</a></div>`:`<a href="login.html" class="userLink">Login</a>`;}
+    function isLight(c){return ["white","lightgray","lightgrey","cornsilk","beige","ivory","cornflowerblue"].some(x=>c?.toLowerCase().includes(x));}
+    function renderCart(){
+      const cart=getCart();
+      const empty=document.getElementById("cartEmpty"),grid=document.getElementById("cartGrid"),items=document.getElementById("cartItems");
+      if(cart.length===0){empty.style.display="block";grid.style.display="none";return;}
+      empty.style.display="none";grid.style.display="grid";
+      items.innerHTML=cart.map((item,i)=>`
+        <div class="cartItem">
+          <img src="${item.colorImg||'./img/air.png'}" alt="${item.title}" class="cartItemImg" onerror="this.src='./img/air.png'">
+          <div class="cartItemInfo">
+            <div class="cartItemTitle">${item.title}</div>
+            <div class="cartItemMeta"><span>Size: ${item.size}</span></div>
+            <div class="qtyControls">
+              <button class="qtyBtn" onclick="changeQty(${i},-1)">−</button>
+              <div class="qtyNum">${item.quantity}</div>
+              <button class="qtyBtn" onclick="changeQty(${i},1)">+</button>
+            </div>
+          </div>
+          <div class="cartItemRight">
+            <div class="cartItemPrice">$${(item.price*item.quantity).toFixed(2)}</div>
+            <button class="removeBtn" onclick="removeItem(${i})">✕ Remove</button>
+          </div>
+        </div>`).join("");
+      const total=cart.reduce((s,i)=>s+(i.price*i.quantity),0);
+      document.getElementById("subtotal").textContent="$"+total.toFixed(2);
+      document.getElementById("totalPrice").textContent="$"+total.toFixed(2);
+      updateBadge();
+    }
+    function changeQty(i,d){const c=getCart();c[i].quantity=Math.max(1,c[i].quantity+d);saveCart(c);}
+    function removeItem(i){const c=getCart();const n=c[i].title;c.splice(i,1);saveCart(c);showToast(n+" removed.");}
+    function openCheckout(){if(getCart().length===0){showToast("Cart is empty.",true);return;}document.getElementById("checkoutModal").classList.add("open");}
+    function closeCheckout(){document.getElementById("checkoutModal").classList.remove("open");}
+    document.getElementById("checkoutModal").addEventListener("click",e=>{if(e.target.id==="checkoutModal")closeCheckout();});
+    async function submitCartCheckout(){
+      const name=document.getElementById("co_name").value.trim(),phone=document.getElementById("co_phone").value.trim(),address=document.getElementById("co_address").value.trim(),card=document.getElementById("co_card").value.trim(),mm=document.getElementById("co_mm").value.trim(),yyyy=document.getElementById("co_yyyy").value.trim(),cvv=document.getElementById("co_cvv").value.trim();
+      if(!name||!phone||!address||!card||!mm||!yyyy||!cvv){showToast("Please fill in all fields.",true);return;}
+      const cart=getCart();const btn=document.getElementById("co_btn");btn.textContent="Placing...";btn.disabled=true;
+      try{
+        const results=await Promise.all(cart.map(item=>fetch(`${API_BASE}/orders`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,phone,address,cardNumber:card,expiryMonth:mm,expiryYear:yyyy,cvv,productId:item.productId,size:item.size,color:item.color})}).then(r=>r.json())));
+        if(results.every(r=>r.success)){showToast(`${cart.length} item(s) ordered! 🎉`);localStorage.removeItem(CART_KEY);closeCheckout();setTimeout(renderCart,400);}
+        else showToast("Some orders failed.",true);
+      }catch{showToast("Server unavailable.",true);}
+      finally{btn.textContent="Place Order";btn.disabled=false;}
+    }
+    initUserArea();renderCart();
+  </script>
+</body>
+</html>
